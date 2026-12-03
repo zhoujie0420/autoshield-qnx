@@ -1,0 +1,27 @@
+# Production QNX SDP 8.0 SDV Gateway Boot Image (QEMU / x86_64)
+[virtual=x86_64,uefi] .bootstrap = {
+  startup-x86 -v
+  PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr -v
+}
+
+[+script] .script = {
+  procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2
+  slogger2 &
+  waitfor /dev/slog2
+
+  io-sock -m pci -d igc &
+  waitfor /dev/socket
+
+  # Launch AutoShield QNX CAN-FD Watchdog Resource Manager (/dev/autoshield)
+  /proc/boot/autoshield_resmgr_qnx &
+  waitfor /dev/autoshield
+
+  devc-ser8250 -e -b115200 &
+  reopen /dev/ser1
+  [+session] /proc/boot/ksh &
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+libc.so.6
+libsocket.so
+autoshield_resmgr_qnx

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoShield QNX — SDV CAN-FD Watchdog &amp; QNX APS Cockpit</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="cockpit">
+    <header class="topbar">
+      <div class="brand">
+        <div class="qnx-badge">QNX</div>
+        <div>
+          <h1>AutoShield QNX</h1>
+          <p class="subtitle">SDV CAN-FD Intrusion Watchdog &amp; Adaptive Partitioning (APS) Cockpit · QNX SDP 8.0</p>
+        </div>
+      </div>
+
+      <div class="scenario-bar">
+        <button id="btn-nominal" class="btn-mode active">✅ Nominal Cruise</button>
+        <button id="btn-attack" class="btn-mode btn-warn">⚡ Inject CAN-FD Flood + Spoof</button>
+        <button id="btn-storm" class="btn-mode btn-danger">🔥 Inject IVI Runaway Storm (APS)</button>
+        <div id="safety-pill" class="safety-pill state-nominal">NOMINAL</div>
+      </div>
+    </header>
+
+    <!-- ISO 26262 Safety KPI Strip -->
+    <section class="kpi-strip">
+      <div class="card kpi kpi-emerald">
+        <span class="kpi-lbl">ADAS Critical Budget (ASIL-D)</span>
+        <strong id="kpi-adas" class="kpi-val">40.0% / 40%</strong>
+        <span id="kpi-misses" class="kpi-sub">0 deadline misses · Protected</span>
+      </div>
+      <div class="card kpi kpi-blue">
+        <span class="kpi-lbl">AEB Reaction Latency</span>
+        <strong id="kpi-latency" class="kpi-val">1.1 ms</strong>
+        <span class="kpi-sub">QNX Neutrino Microkernel</span>
+      </div>
+      <div class="card kpi kpi-crimson">
+        <span class="kpi-lbl">Quarantined CAN-FD Frames</span>
+        <strong id="kpi-quarantine" class="kpi-val">0</strong>
+        <span id="kpi-total-frames" class="kpi-sub">of 24 inspected frames</span>
+      </div>
+      <div class="card kpi kpi-amber">
+        <span class="kpi-lbl">/dev/autoshield ResMgr</span>
+        <strong id="kpi-resmgr" class="kpi-val">ONLINE</strong>
+        <span id="kpi-aps-clamp" class="kpi-sub">Partition: CAN_GATEWAY (20%)</span>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- Left: QNX Adaptive Partitioning Scheduler Visualizer -->
+      <section class="card">
+        <div class="panel-head">
+          <div>
+            <h2>QNX Adaptive Partitioning (APS) — CPU Guarantee Monitor</h2>
+            <p class="hint">When QM workloads spike above 100% total demand, QNX APS clamps non-critical partitions so ASIL-D ADAS keeps deterministic CPU.</p>
+          </div>
+          <span id="aps-load-badge" class="pill-info">Total Demand: 100%</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="aps-canvas" width="760" height="270"></canvas>
+        </div>
+
+        <div id="partition-rows" class="partition-rows"></div>
+      </section>
+
+      <!-- Right: Live /dev/autoshield CAN-FD Bus Inspector -->
+      <section class="card bus-panel">
+        <div class="panel-head-sm">
+          <h3>📡 /dev/autoshield CAN-FD Bus Inspector</h3>
+          <span class="pill-info">CRC-8 · 4-bit Counter · Rate Cap</span>
+        </div>
+        <div id="bus-log" class="bus-log"></div>
+
+        <div class="qnx-arch-box">
+          <h4>QNX SDP 8.0 Native Stack</h4>
+          <code>c-src/autoshield_resmgr.c</code> registers <code>/dev/autoshield</code> via <code>resmgr_attach()</code>, joins <code>SCHED_APS_JOIN_PARTITION</code>, and boots under <code>procnto-smp-instr</code> in <code>qnx/autoshield.build</code>.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

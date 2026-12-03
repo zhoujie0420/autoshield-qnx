@@ -1,0 +1,10 @@
+{
+  "name": "autoshield-qnx",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SDV CAN-FD Intrusion Watchdog & QNX Adaptive Partitioning (APS) Telemetry Cockpit — QNX Global Hackathon 2026",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}
